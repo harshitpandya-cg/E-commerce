@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getProducts, getCategoriesAndBrands } from "@/services/product.service";
 import ProductCard from "@/components/ProductCard";
 
+export const revalidate = 60;
+
 export default async function ProductsPage({
   searchParams,
 }: {

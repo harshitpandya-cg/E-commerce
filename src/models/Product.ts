@@ -11,6 +11,9 @@ export interface IProduct extends Document {
   name: string;
   slug: string;
   description: string;
+  detailedDescription?: string;
+  keyFeatures?: string[];
+  specifications?: Array<{ label: string; value: string }>;
   price: number;
   stock: number;
   category: string;
@@ -42,6 +45,14 @@ const ProductSchema = new Schema<IProduct>(
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
     description: { type: String, required: true },
+    detailedDescription: { type: String },
+    keyFeatures: [{ type: String }],
+    specifications: [
+      {
+        label: { type: String, required: true },
+        value: { type: String, required: true },
+      },
+    ],
     price: { type: Number, required: true, min: 0 },
     stock: { type: Number, required: true, min: 0, default: 0 },
     category: { type: String, required: true, trim: true, index: true },

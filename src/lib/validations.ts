@@ -40,6 +40,7 @@ export const productSchema = z.object({
     .min(2, "Slug is required")
     .regex(/^[a-z0-9-]+$/, "Slug must contain only lowercase letters, numbers, and hyphens"),
   description: z.string().min(10, "Description must be at least 10 characters"),
+  detailedDescription: z.string().optional(),
   price: z.coerce.number().min(1, "Price must be at least 1"),
   stock: z.coerce.number().int().min(0, "Stock cannot be negative"),
   category: z.string().min(2, "Category is required"),

@@ -27,14 +27,24 @@ export default function OrderStatusActions({
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const transitions = getAvailableTransitions(currentStatus, role, deliveredAt);
 
   if (transitions.length === 0) return null;
 
+  const getButtonLabel = (target: OrderStatus) => {
+    if (role === "USER") {
+      if (target === "CANCELLED") return "Cancel Order";
+      if (target === "RETURN_REQUESTED") return "Request Return";
+    }
+    return `Mark as ${target.replace("_", " ")}`;
+  };
+
   const handleTransition = async (target: OrderStatus, reasonText?: string) => {
     setLoading(true);
     setError(null);
+    setSuccessMsg(null);
     const res = await updateOrderStatusAction(orderId, target, reasonText);
     setLoading(false);
 
@@ -45,20 +55,27 @@ export default function OrderStatusActions({
 
     setSelectedTarget(null);
     setReason("");
+    setSuccessMsg(`Order updated to ${target.replace("_", " ")}.`);
     router.refresh();
   };
 
   return (
     <div className="space-y-3">
       {error && (
-        <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">
+        <div role="alert" className="rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700">
           {error}
         </div>
       )}
+      {successMsg && (
+        <div role="status" className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-700">
+          {successMsg}
+        </div>
+      )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         {transitions.map((target) => {
           const needsReason = REASON_REQUIRED_STATUSES.includes(target);
+          const isCancelOrReject = target === "CANCELLED" || target === "REJECTED";
           return (
             <button
               key={target}
@@ -70,31 +87,35 @@ export default function OrderStatusActions({
                   handleTransition(target);
                 }
               }}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50"
+              className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                isCancelOrReject
+                  ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+              }`}
             >
-              Mark as {target.replace("_", " ")}
+              {loading ? "Processing..." : getButtonLabel(target)}
             </button>
           );
         })}
       </div>
 
       {selectedTarget && (
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-          <p className="text-sm font-medium text-gray-900">
-            Provide a reason for {selectedTarget.replace("_", " ")}:
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <p className="text-sm font-semibold text-slate-900">
+            Please provide a reason to {getButtonLabel(selectedTarget).toLowerCase()}:
           </p>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={3}
-            className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm"
+            className="w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm"
             placeholder="Enter reason..."
           />
           <div className="flex gap-2">
             <button
               disabled={loading || !reason.trim()}
               onClick={() => handleTransition(selectedTarget, reason)}
-              className="rounded-lg bg-black px-4 py-2 text-xs font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? "Updating..." : "Confirm"}
             </button>
@@ -104,9 +125,9 @@ export default function OrderStatusActions({
                 setSelectedTarget(null);
                 setReason("");
               }}
-              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700"
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
             >
-              Cancel
+              Close
             </button>
           </div>
         </div>

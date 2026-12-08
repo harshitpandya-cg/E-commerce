@@ -38,6 +38,7 @@ export interface IOrder extends Document {
   totalAmount: number;
   status: OrderStatus;
   statusHistory: IStatusHistoryEntry[];
+  estimatedDeliveryDate?: Date;
   deliveredAt?: Date;
   stockRestored: boolean;
   createdAt: Date;
@@ -91,6 +92,7 @@ const OrderSchema = new Schema<IOrder>(
     totalAmount: { type: Number, required: true, min: 0 },
     status: { type: String, enum: ORDER_STATUSES, default: "PENDING", index: true },
     statusHistory: { type: [StatusHistorySchema], default: [] },
+    estimatedDeliveryDate: { type: Date },
     deliveredAt: { type: Date },
     stockRestored: { type: Boolean, default: false },
   },

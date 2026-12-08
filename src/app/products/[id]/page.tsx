@@ -98,6 +98,62 @@ export default async function ProductPage({
         </div>
       </div>
 
+      {/* Detailed Product Information & Specifications */}
+      <section className="mt-12 border-t border-slate-200 pt-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="md:col-span-2 space-y-6">
+          <div>
+            <h2 className="text-xl font-bold text-slate-900 mb-3">
+              Product Overview
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              {product.detailedDescription ||
+                `${product.description} Crafted by ${product.brand} under our ${product.category} collection, this item is designed for everyday reliability and quality.`}
+            </p>
+          </div>
+
+          {product.keyFeatures && product.keyFeatures.length > 0 && (
+            <div>
+              <h3 className="text-base font-bold text-slate-900 mb-2">
+                Key Features
+              </h3>
+              <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-600">
+                {product.keyFeatures.map((feat, idx) => (
+                  <li key={idx}>{feat}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 h-fit">
+          <h3 className="text-base font-bold text-slate-900 mb-4">
+            Specifications
+          </h3>
+          <dl className="divide-y divide-slate-100 text-sm">
+            <div className="py-2.5 flex justify-between gap-4">
+              <dt className="text-slate-500">Brand</dt>
+              <dd className="font-medium text-slate-900">{product.brand}</dd>
+            </div>
+            <div className="py-2.5 flex justify-between gap-4">
+              <dt className="text-slate-500">Category</dt>
+              <dd className="font-medium text-slate-900">{product.category}</dd>
+            </div>
+            <div className="py-2.5 flex justify-between gap-4">
+              <dt className="text-slate-500">Availability</dt>
+              <dd className="font-medium text-slate-900">
+                {product.stock > 0 ? "In Stock" : "Out of Stock"}
+              </dd>
+            </div>
+            {product.specifications?.map((spec, idx) => (
+              <div key={idx} className="py-2.5 flex justify-between gap-4">
+                <dt className="text-slate-500">{spec.label}</dt>
+                <dd className="font-medium text-slate-900">{spec.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
       <ProductReviews
         productId={productId}
         slug={product.slug}

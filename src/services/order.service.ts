@@ -78,6 +78,7 @@ export async function createOrderFromCart(
       shippingFee,
       totalAmount,
       status: "PENDING",
+      estimatedDeliveryDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
       statusHistory: [
         {
           status: "PENDING",
