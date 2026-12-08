@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Next.js E-Commerce Web Application
 
-## Getting Started
+Full-stack E-Commerce application built with **Next.js App Router**, **TypeScript**, **Tailwind CSS**, **MongoDB & Mongoose**, **Auth.js (NextAuth v5)**, **Zustand**, **React Hook Form**, and **Zod**.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Storefront (User Side)
+- Home page with featured products, categories, and new arrivals
+- Product listing with search, category/brand filters, sorting, and pagination
+- Product detail pages with variants, stock availability, related products, and verified-purchase reviews
+- Persistent Cart (Zustand + `localStorage` for guests, automatic merge & sync with MongoDB on login)
+- Wishlist store and `/wishlist` page
+- Cash on Delivery (COD) checkout with React Hook Form + Zod validation
+- Order tracking, status timeline, user cancellation (`PENDING`/`CONFIRMED`), and 7-day return requests (`DELIVERED`)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Admin Panel (`/admin`)
+- Dashboard with order statistics, low-stock alerts, and revenue ledger (Today, Yesterday, This Week, Last Week)
+- Order management with status filtering, search, pagination, and controlled state-machine transitions
+- Product management (Create, Edit, Soft-Delete) with automatic storefront revalidation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup Instructions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Configure `.env.local` (see `.env.example`):
+   ```env
+   DB_URL="your_mongodb_connection_string"
+   AUTH_SECRET="your_nextauth_secret"
+   NEXT_PUBLIC_STORE_NAME="My Ecommerce Store"
+   ```
+3. Seed the database:
+   ```bash
+   npx tsx src/lib/seed.ts
+   ```
+   Default Admin credentials: `admin@ecommerce.local` / `Admin@123`
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
 
-## Learn More
+## Order Status Transition Table
 
-To learn more about Next.js, take a look at the following resources:
+| From | Allowed Next Statuses | Role |
+| :--- | :--- | :--- |
+| `PENDING` | `CONFIRMED`, `REJECTED`, `CANCELLED` | Admin (`CONFIRMED`, `REJECTED`), User/Admin (`CANCELLED`) |
+| `CONFIRMED` | `SHIPPED`, `REJECTED`, `CANCELLED` | Admin (`SHIPPED`, `REJECTED`), User/Admin (`CANCELLED`) |
+| `SHIPPED` | `DELIVERED` | Admin |
+| `DELIVERED` | `RETURN_REQUESTED` | User (within 7 days) |
+| `RETURN_REQUESTED` | `RETURNED`, `RETURN_REJECTED` | Admin |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Revenue Rules
+- `DELIVERED` → creates a `SALE` `RevenueEntry` (`+totalAmount`)
+- `RETURNED` → creates a `REFUND` `RevenueEntry` (`-totalAmount`)
+- `PENDING`, `CONFIRMED`, `SHIPPED`, `CANCELLED`, and `REJECTED` orders do not count toward revenue.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## State Management (Zustand)
+- **Cart & Wishlist** use Zustand with `persist` (`localStorage`) so guest state survives refreshes without requiring a React Context Provider.
+- **Database Sync:** On login, `CartSyncProvider` merges the guest cart with MongoDB (`POST /api/cart`), clamps quantities to available stock, and replaces the local store with the merged server cart. On logout, the local cart is cleared while the DB cart is preserved.
+- **Local UI state** (modals, form inputs, loading flags) remains local to components.
