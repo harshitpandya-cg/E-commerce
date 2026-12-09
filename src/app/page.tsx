@@ -23,8 +23,10 @@ export default async function Home() {
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
             {process.env.NEXT_PUBLIC_STORE_NAME || "VENTRO"}
           </h1>
-          <p className="text-slate-300 text-base md:text-lg leading-relaxed">
-            Shop curated electronics, fashion, home essentials, and more with fast Cash on Delivery.
+          <p className="text-slate-300 text-base md:text-lg leading-relaxed max-w-xl">
+            Discover thoughtfully curated electronics, everyday fashion, kitchenware, and home
+            essentials—backed by real-time order tracking, verified customer reviews, 7-day easy
+            returns, and fast Cash on Delivery across India.
           </p>
           <div className="pt-2 flex flex-wrap justify-center gap-3">
             <Link
